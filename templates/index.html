@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Crypto Playground Pro</title>
+
+  <!-- Bootstrap (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Animate.css (CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <!-- Font Awesome (CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body class="bg-gradient">
+
+  <!-- Loading overlay -->
+  <div id="loadingOverlay" class="loading-overlay d-none">
+    <div class="loading-box animate__animated animate__fadeInDown">
+      <i class="fa-solid fa-lock fa-spin-pulse"></i>
+      <div class="mt-3 fw-semibold">Processing…</div>
+      <div class="txt-muted small">Encrypting / Decrypting securely</div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="navbar navbar-expand-lg navbar-dark glassy shadow-sm">
+    <div class="container-fluid">
+      <span class="navbar-brand fw-bold">
+        <i class="fa-solid fa-shield-halved me-2"></i>Crypto Playground Pro
+      </span>
+      <div class="d-flex align-items-center gap-2">
+        <button id="themeToggle" class="btn btn-sm btn-outline-light" data-bs-toggle="tooltip" data-bs-title="Toggle theme">
+          <i class="fa-solid fa-circle-half-stroke"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div class="row g-4">
+      <!-- Left: Inputs -->
+      <section class="col-lg-7">
+        <div class="card glassy-card shadow-sm animate__animated animate__fadeInUp">
+          <div class="card-body p-4">
+            <h5 class="card-title mb-3">
+              <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Choose Technique & Mode
+            </h5>
+
+            <div class="row gy-3">
+              <div class="col-md-6">
+                <label class="form-label">Technique</label>
+                <select id="technique" class="form-select" data-bs-toggle="tooltip"
+                        data-bs-title="Pick an encryption, encoding, or hashing method">
+                  <optgroup label="Classical">
+                    <option value="caesar">Caesar</option>
+                    <option value="vigenere">Vigenère</option>
+                    <option value="railfence">Rail Fence</option>
+                    <option value="playfair">Playfair</option>
+                    <option value="rot13">ROT13</option>
+                  </optgroup>
+                  <optgroup label="Modern (Symmetric)">
+                    <option value="aes" selected>AES-256-GCM</option>
+                    <option value="chacha20">ChaCha20-Poly1305</option>
+                    <option value="blowfish">Blowfish-EAX</option>
+                    <option value="des3">3DES-EAX</option>
+                  </optgroup>
+                  <optgroup label="Asymmetric">
+                    <option value="rsa">RSA (OAEP)</option>
+                    <option value="hybrid">Hybrid (RSA + AES)</option>
+                  </optgroup>
+                  <optgroup label="Utilities">
+                    <option value="base64">Base64 Encode/Decode</option>
+                    <option value="sha">Hashing (SHA/MD5)</option>
+                    <option value="otp">One-Time Pad (XOR)</option>
+                  </optgroup>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Mode</label>
+                <select id="mode" class="form-select" data-bs-toggle="tooltip" data-bs-title="Encrypt/Decrypt or Encode/Decode">
+                  <option value="encrypt" selected>Encrypt / Encode</option>
+                  <option value="decrypt">Decrypt / Decode</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Parameter blocks (persistent, shown/hidden) -->
+            <div id="params" class="mt-3">
+              <!-- Passphrase block (for AES, ChaCha20, Blowfish, 3DES) -->
+              <div class="param-block d-none" data-techs="aes chacha20 blowfish des3">
+                <div class="row g-3">
+                  <div class="col-md-8">
+                    <label class="form-label">Passphrase</label>
+                    <input type="password" class="form-control" id="passphrase" placeholder="Strong passphrase">
+                  </div>
+                  <div class="col-md-4 d-flex align-items-end">
+                    <button class="btn btn-outline-secondary w-100" id="showPass">Show</button>
+                  </div>
+                </div>
+                <div class="form-text mt-2">Use a long, unique passphrase (letters, numbers, symbols).</div>
+              </div>
+
+              <!-- Caesar -->
+              <div class="param-block d-none mt-2" data-techs="caesar">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Shift</label>
+                    <input type="number" class="form-control" id="caesar_shift" value="3" min="0" max="25">
+                  </div>
+                </div>
+                <div class="form-text mt-2">Shift amount (0–25).</div>
+              </div>
+
+              <!-- Vigenere -->
+              <div class="param-block d-none mt-2" data-techs="vigenere">
+                <label class="form-label">Key (letters)</label>
+                <input type="text" class="form-control" id="vigenere_key" placeholder="e.g., CRYPTO">
+              </div>
+
+              <!-- Rail Fence -->
+              <div class="param-block d-none mt-2" data-techs="railfence">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Rails</label>
+                    <input type="number" class="form-control" id="rails" value="3" min="2" max="20">
+                  </div>
+                </div>
+                <div class="form-text mt-2">Number of rails (recommended 2–10).</div>
+              </div>
+
+              <!-- Playfair -->
+              <div class="param-block d-none mt-2" data-techs="playfair">
+                <label class="form-label">Keyword (I/J merged)</label>
+                <input type="text" class="form-control" id="playfair_key" placeholder="e.g., MONARCHY">
+              </div>
+
+              <!-- SHA / Hash -->
+              <div class="param-block d-none mt-2" data-techs="sha">
+                <label class="form-label">Hash Algorithm</label>
+                <select id="sha_alg" class="form-select w-50">
+                  <option value="sha1">SHA-1</option>
+                  <option value="sha256" selected>SHA-256</option>
+                  <option value="sha512">SHA-512</option>
+                  <option value="md5">MD5</option>
+                </select>
+              </div>
+
+              <!-- OTP pad (for decrypt) -->
+              <div class="param-block d-none mt-2" data-techs="otp">
+                <label class="form-label">OTP Pad (Base64) — required for decryption</label>
+                <textarea id="otp_pad" class="form-control mono small" rows="2" placeholder="Paste Base64 pad here"></textarea>
+              </div>
+            </div>
+
+            <!-- Compress (for AEAD/Hybrid) -->
+            <div class="form-check mt-2 d-none" id="compressRow">
+              <input class="form-check-input" type="checkbox" id="compress">
+              <label class="form-check-label" for="compress">
+                Compress before encryption (zlib)
+              </label>
+            </div>
+
+            <hr class="my-4">
+
+            <h5 class="card-title mb-2">
+              <i class="fa-solid fa-keyboard me-2"></i>Enter Message
+            </h5>
+
+            <div class="mb-2">
+              <textarea id="message" class="form-control form-control-lg smooth" rows="6"
+                        placeholder="Type or paste your message here…"></textarea>
+              <div class="form-text">Or upload a .txt file below.</div>
+            </div>
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <span class="text-muted">or</span>
+              <input class="form-control" type="file" id="fileInput" accept=".txt">
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <button id="actionBtn" class="btn btn-primary btn-glow">
+                <i class="fa-solid fa-bolt me-2"></i>Run
+              </button>
+              <button id="clearBtn" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-eraser me-2"></i>Clear
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Output + RSA Tools -->
+      <aside class="col-lg-5">
+        <div class="card glassy-card shadow-sm mb-4 animate__animated animate__fadeInRight">
+          <div class="card-body p-4">
+            <h5 class="card-title mb-3">
+              <i class="fa-solid fa-terminal me-2"></i>Output
+            </h5>
+            <textarea id="output" class="form-control mono output-area" rows="12" readonly
+                      placeholder="Your result will appear here…"></textarea>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button id="copyBtn" class="btn btn-outline-dark" data-bs-toggle="tooltip" data-bs-title="Copy to clipboard">
+                <i class="fa-solid fa-copy me-2"></i>Copy
+              </button>
+              <button id="downloadBtn" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-title="Download as .txt">
+                <i class="fa-solid fa-download me-2"></i>Download
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card glassy-card shadow-sm animate__animated animate__fadeInRight animate__delay-1s">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center">
+              <h6 class="card-title m-0">
+                <i class="fa-solid fa-user-lock me-2"></i>Advanced Options — RSA Tools
+              </h6>
+              <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#advPanel" aria-expanded="false">
+                <i class="fa-solid fa-gear"></i>
+              </button>
+            </div>
+
+            <div id="advPanel" class="collapse mt-3">
+              <div class="d-flex gap-2 align-items-center mb-2">
+                <label class="form-label m-0 me-2 small">Key size</label>
+                <select id="rsa_key_size" class="form-select form-select-sm w-auto">
+                  <option value="1024">1024</option>
+                  <option value="2048" selected>2048</option>
+                  <option value="3072">3072</option>
+                  <option value="4096">4096</option>
+                </select>
+                <button id="genRsaBtn" class="btn btn-sm btn-outline-primary ms-auto">
+                  <i class="fa-solid fa-key me-1"></i>Generate
+                </button>
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label">Private Key (PEM)</label>
+                <textarea id="rsaPrivate" class="form-control mono small" rows="4" placeholder="-----BEGIN PRIVATE KEY-----"></textarea>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Public Key (PEM)</label>
+                <textarea id="rsaPublic" class="form-control mono small" rows="4" placeholder="-----BEGIN PUBLIC KEY-----"></textarea>
+              </div>
+              <div class="d-flex gap-2 mb-3">
+                <button id="downloadPriv" class="btn btn-sm btn-outline-dark">Download Private</button>
+                <button id="downloadPub" class="btn btn-sm btn-outline-primary">Download Public</button>
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label">Signature (Base64)</label>
+                <textarea id="signature" class="form-control mono small" rows="2" placeholder="Signature here…"></textarea>
+              </div>
+              <div class="d-flex gap-2">
+                <button id="signBtn" class="btn btn-sm btn-outline-dark"><i class="fa-solid fa-pen-nib me-1"></i>Sign</button>
+                <button id="verifyBtn" class="btn btn-sm btn-outline-success"><i class="fa-solid fa-check me-1"></i>Verify</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-info small mt-3 animate__animated animate__fadeIn">
+          <strong>Tip:</strong> AES/ChaCha20 provide authenticated encryption. Classical ciphers are for learning and compatibility.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Bootstrap JS (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

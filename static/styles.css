@@ -1,0 +1,11 @@
+body.bg-gradient {
+  background: radial-gradient(1200px 800px at 10% 0%, #f8f9fa 0%, #e9ecef 50%, #dee2e6 100%);
+}
+[data-bs-theme="dark"] body.bg-gradient {
+  background: radial-gradient(1200px 800px at 10% 0%, #0b0e13 0%, #10151a 50%, #151b21 100%);
+}
+.glassy { background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); }
+.card-title { font-weight: 600; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+.small { font-size: 0.85rem; }
+.form-text { font-size: 0.84rem; }
